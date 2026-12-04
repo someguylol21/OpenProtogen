@@ -1,0 +1,6 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+NamespaceIndentation: All
+FixNamespaceComments: false
+BreakBeforeBraces: Attach
+ColumnLimit: 0

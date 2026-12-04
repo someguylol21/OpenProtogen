@@ -1,0 +1,9 @@
+.git
+.cache
+.legacy
+.pio
+.vscode
+capacitor-app
+disp-libs
+web-app
+compile_commands.json
