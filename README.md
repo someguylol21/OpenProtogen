@@ -12,6 +12,8 @@ OpenProtogen is a PlatformIO project designed to be used on protogen fursuits wi
 
 - Optimize
 
+- Fix Teensy and Pi Pico (ledc and the hub75 libraries are esp32 only)
+
 
 
 ## Notes
