@@ -37,3 +37,13 @@ Have you added a cool feature, optimization, face, segment, bitmap, or simply wa
 - Bug/Crash Fixing (for ex. Forgetting to unallocate hub75 after Init fails, reading and writing out of bounds)
 
 The rest is hand written (by someone who's 14 years old).
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=someguylol21%2Fopenprotogen&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=someguylol21/openprotogen&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=someguylol21/openprotogen&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=someguylol21/openprotogen&type=date&legend=top-left" />
+ </picture>
+</a>
