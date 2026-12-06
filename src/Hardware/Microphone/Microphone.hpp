@@ -1,11 +1,11 @@
 #pragma once
 #include "Config/Config.hpp"
-#if MICROPHONE_TYPE != 0
+#if !IS_TYPE(MICROPHONE_TYPE, NONE)
 struct Microphone {
-    static Microphone& current;
+    static Microphone &current;
     static bool enabled;
     static int minMic;
-
+    
     Microphone() {}
     virtual bool Init() = 0;
     virtual void Update() = 0;

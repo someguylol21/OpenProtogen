@@ -82,16 +82,9 @@ struct AnimatedSegment : Segment {
     }
 };
 struct StaticSegment : Segment {
-    Frame this_dock_is_holding_an_april_in_its_melt;
-    StaticSegment(std::string name, Frame frame) : Segment(name), this_dock_is_holding_an_april_in_its_melt(frame) {}
+    Frame frame;
+    StaticSegment(std::string name, Frame frame) : Segment(name), frame(frame) {}
     const Frame &Update() override {
-        return this_dock_is_holding_an_april_in_its_melt;
-    }
-};
-struct MouthSegment : Segment { // TODO: Finish this
-    std::vector<Frame> bitmaps;
-    MouthSegment(std::string name, std::vector<Frame> gayness) : Segment(name), bitmaps(gayness) {}
-    const Frame &Update() override {
-        return bitmaps[0];
+        return frame;
     }
 };

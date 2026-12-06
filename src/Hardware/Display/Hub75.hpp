@@ -3,6 +3,7 @@
 #include "Display.hpp"
 #include "ESP32-HUB75-MatrixPanel-I2S-DMA.h"
 #include "Globals/Globals.hpp"
+#include "Hardware/BoopSensor/BoopSensor.hpp"
 
 struct DisplayDriver_Hub75 : DisplayDriver { // NOLINT(readability-identifier-naming)
   private:
@@ -112,8 +113,8 @@ struct DisplayDriver_Hub75 : DisplayDriver { // NOLINT(readability-identifier-na
                         if (pixelBit) {
                             RGB col{};
                             if (useFaceColors) {
-#if BOOPSENSOR_TYPE != 0
-                                col = Globals::BoopSensor::booped.load() ? RGB::HueToRgb(x * 8 + Globals::Face::lerpOffset)
+#if !IS_TYPE(BOOPSENSOR_TYPE, NONE)
+                                col = BoopSensor::current.IsBooped() ? RGB::HueToRgb(x * 8 + Globals::Face::lerpOffset)
                                                                          : RGB::Lerp(Globals::Face::lerpCol1, Globals::Face::lerpCol2, (x * 20 + Globals::Face::lerpOffset));
 #else
                                 col = RGB::lerp(Globals::Face::lerpCol1, Globals::Face::lerpCol2, (x * 20 + Globals::Face::lerpOffset));

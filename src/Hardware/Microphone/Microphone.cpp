@@ -1,6 +1,6 @@
 #include "Microphone.hpp"
 #include "Max4466.hpp"
-#if MICROPHONE_TYPE != 0
+#if !IS_TYPE(MICROPHONE_TYPE, NONE)
 bool Microphone::enabled = true;
 int Microphone::minMic{MICROPHONE_MIN_DEFAULT};
 

@@ -13,24 +13,23 @@
 #include <soc/soc.h>
 #include <soc/syscon_reg.h>
 
-
 class DMABackend {
-public:
-    static bool Init(DMA& dma, int pin, unsigned adcIndex);
-    static void End(DMA& dma);
+  public:
+    static bool Init(DMA &dma, int pin, unsigned adcIndex);
+    static void End(DMA &dma);
 
-    static void Drain(DMA& dma);
+    static void Drain(DMA &dma);
 
-    static bool CopyLatest(DMA& dma, uint16_t* dst, size_t n);
-    static size_t Available(DMA& dma);
+    static bool CopyLatest(DMA &dma, uint16_t *dst, size_t n);
+    static size_t Available(DMA &dma);
 
-private:
+  private:
     static constexpr i2s_port_t I2SPort = I2S_NUM_0;
     static constexpr size_t MaxStreams = ADC1_CHANNEL_MAX;
     static constexpr size_t ScratchSize = 256;
 
     struct State {
-        DMA* streams[MaxStreams]{};
+        DMA *streams[MaxStreams]{};
 
         size_t count = 0;
         uint32_t sampleRate = 0;
@@ -43,12 +42,12 @@ private:
         uint16_t scratch[ScratchSize]{};
     };
 
-    static State& GetState() {
+    static State &GetState() {
         static State state;
         return state;
     }
 
-    static bool Lock(State& state) {
+    static bool Lock(State &state) {
         if (!state.mutex)
             state.mutex = xSemaphoreCreateMutex();
 
@@ -56,25 +55,24 @@ private:
                xSemaphoreTake(state.mutex, portMAX_DELAY) == pdTRUE;
     }
 
-    static void Unlock(State& state) {
+    static void Unlock(State &state) {
         xSemaphoreGive(state.mutex);
     }
 
-    static void Stop(State& state);
+    static void Stop(State &state);
 
-    static bool Configure(State& state);
+    static bool Configure(State &state);
 
-    static void DrainUnlocked(State& state);
+    static void DrainUnlocked(State &state);
 
-    static void WritePattern(const State& state);
+    static void WritePattern(const State &state);
 };
-
 
 // ============================================================
 // Stop I2S ADC
 // ============================================================
 
-void DMABackend::Stop(State& state) {
+void DMABackend::Stop(State &state) {
     if (state.adcEnabled) {
         i2s_adc_disable(I2SPort);
         state.adcEnabled = false;
@@ -86,12 +84,11 @@ void DMABackend::Stop(State& state) {
     }
 }
 
-
 // ============================================================
 // ADC scan pattern
 // ============================================================
 
-void DMABackend::WritePattern(const State& state) {
+void DMABackend::WritePattern(const State &state) {
     uint32_t pattern[4] = {};
 
     for (size_t i = 0; i < state.count; i++) {
@@ -113,39 +110,33 @@ void DMABackend::WritePattern(const State& state) {
 
     WRITE_PERI_REG(
         SYSCON_SARADC_SAR1_PATT_TAB1_REG,
-        pattern[0]
-    );
+        pattern[0]);
 
     WRITE_PERI_REG(
         SYSCON_SARADC_SAR1_PATT_TAB2_REG,
-        pattern[1]
-    );
+        pattern[1]);
 
     WRITE_PERI_REG(
         SYSCON_SARADC_SAR1_PATT_TAB3_REG,
-        pattern[2]
-    );
+        pattern[2]);
 
     WRITE_PERI_REG(
         SYSCON_SARADC_SAR1_PATT_TAB4_REG,
-        pattern[3]
-    );
+        pattern[3]);
 
     // Pattern length register stores length - 1.
     SET_PERI_REG_BITS(
         SYSCON_SARADC_CTRL_REG,
         SYSCON_SARADC_SAR1_PATT_LEN,
         state.count - 1,
-        SYSCON_SARADC_SAR1_PATT_LEN_S
-    );
+        SYSCON_SARADC_SAR1_PATT_LEN_S);
 }
-
 
 // ============================================================
 // Configure shared I2S ADC scanner
 // ============================================================
 
-bool DMABackend::Configure(State& state) {
+bool DMABackend::Configure(State &state) {
     Stop(state);
 
     if (state.count == 0)
@@ -163,8 +154,7 @@ bool DMABackend::Configure(State& state) {
     config.mode = static_cast<i2s_mode_t>(
         I2S_MODE_MASTER |
         I2S_MODE_RX |
-        I2S_MODE_ADC_BUILT_IN
-    );
+        I2S_MODE_ADC_BUILT_IN);
 
     config.sample_rate = static_cast<int>(totalSampleRate);
     config.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT;
@@ -179,8 +169,7 @@ bool DMABackend::Configure(State& state) {
             I2SPort,
             &config,
             0,
-            nullptr
-        ) != ESP_OK) {
+            nullptr) != ESP_OK) {
         return false;
     }
 
@@ -188,8 +177,7 @@ bool DMABackend::Configure(State& state) {
 
     if (i2s_set_adc_mode(
             ADC_UNIT_1,
-            static_cast<adc1_channel_t>(state.streams[0]->pin_)
-        ) != ESP_OK) {
+            static_cast<adc1_channel_t>(state.streams[0]->pin_)) != ESP_OK) {
         Stop(state);
         return false;
     }
@@ -211,12 +199,11 @@ bool DMABackend::Configure(State& state) {
     return true;
 }
 
-
 // ============================================================
 // Drain I2S samples into the corresponding rings
 // ============================================================
 
-void DMABackend::DrainUnlocked(State& state) {
+void DMABackend::DrainUnlocked(State &state) {
     if (!state.driverInstalled || state.count == 0)
         return;
 
@@ -228,8 +215,7 @@ void DMABackend::DrainUnlocked(State& state) {
             state.scratch,
             sizeof(state.scratch),
             &bytes,
-            0
-        );
+            0);
 
         if (result != ESP_OK || bytes < sizeof(uint16_t))
             break;
@@ -243,7 +229,7 @@ void DMABackend::DrainUnlocked(State& state) {
             const uint16_t value = raw & 0x0FFF;
 
             for (size_t j = 0; j < state.count; j++) {
-                DMA* stream = state.streams[j];
+                DMA *stream = state.streams[j];
 
                 if (static_cast<uint8_t>(stream->pin_) == channel) {
                     stream->PushSample(value);
@@ -254,12 +240,11 @@ void DMABackend::DrainUnlocked(State& state) {
     }
 }
 
-
 // ============================================================
 // Init
 // ============================================================
 
-bool DMABackend::Init(DMA& dma, int pin, unsigned adcIndex) {
+bool DMABackend::Init(DMA &dma, int pin, unsigned adcIndex) {
     if (dma.initialized_ ||
         dma.ring_.empty() ||
         dma.sampleRateHz_ == 0 ||
@@ -272,7 +257,7 @@ bool DMABackend::Init(DMA& dma, int pin, unsigned adcIndex) {
     if (adcIndex != 0xFFFFFFFFu && adcIndex != 0)
         return false;
 
-    State& state = GetState();
+    State &state = GetState();
 
     if (!Lock(state))
         return false;
@@ -292,7 +277,8 @@ bool DMABackend::Init(DMA& dma, int pin, unsigned adcIndex) {
     }
 
     if (static_cast<uint64_t>(dma.sampleRateHz_) *
-            (state.count + 1) > 150000) {
+            (state.count + 1) >
+        150000) {
         Unlock(state);
         return false;
     }
@@ -323,16 +309,15 @@ bool DMABackend::Init(DMA& dma, int pin, unsigned adcIndex) {
     return true;
 }
 
-
 // ============================================================
 // End
 // ============================================================
 
-void DMABackend::End(DMA& dma) {
+void DMABackend::End(DMA &dma) {
     if (!dma.initialized_)
         return;
 
-    State& state = GetState();
+    State &state = GetState();
 
     if (!Lock(state))
         return;
@@ -360,13 +345,12 @@ void DMABackend::End(DMA& dma) {
     Unlock(state);
 }
 
-
 // ============================================================
 // Public operations
 // ============================================================
 
-void DMABackend::Drain(DMA&) {
-    State& state = GetState();
+void DMABackend::Drain(DMA &) {
+    State &state = GetState();
 
     if (!Lock(state))
         return;
@@ -377,10 +361,9 @@ void DMABackend::Drain(DMA&) {
 }
 
 bool DMABackend::CopyLatest(
-    DMA& dma,
-    uint16_t* dst,
-    size_t n
-) {
+    DMA &dma,
+    uint16_t *dst,
+    size_t n) {
     if (!dma.initialized_ ||
         !dst ||
         n == 0 ||
@@ -388,7 +371,7 @@ bool DMABackend::CopyLatest(
         return false;
     }
 
-    State& state = GetState();
+    State &state = GetState();
 
     if (!Lock(state))
         return false;
@@ -411,11 +394,11 @@ bool DMABackend::CopyLatest(
     return true;
 }
 
-size_t DMABackend::Available(DMA& dma) {
+size_t DMABackend::Available(DMA &dma) {
     if (!dma.initialized_)
         return 0;
 
-    State& state = GetState();
+    State &state = GetState();
 
     if (!Lock(state))
         return 0;
@@ -427,7 +410,6 @@ size_t DMABackend::Available(DMA& dma) {
     Unlock(state);
     return result;
 }
-
 
 // ============================================================
 // DMA common methods
@@ -469,7 +451,7 @@ void DMA::Drain() {
     DMABackend::Drain(*this);
 }
 
-bool DMA::CopyLatest(uint16_t* dst, size_t n) {
+bool DMA::CopyLatest(uint16_t *dst, size_t n) {
     return DMABackend::CopyLatest(*this, dst, n);
 }
 

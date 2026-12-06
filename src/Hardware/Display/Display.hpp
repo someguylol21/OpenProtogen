@@ -9,7 +9,7 @@ struct DisplayDriver;
 namespace Display {
     extern DisplayDriver &current;
 
-#if OLED_TYPE != 0
+#if !IS_TYPE(OLED_TYPE, NONE)
     constexpr int facePrevW = Config::Display::width * 2;
     constexpr int facePrevH = Config::Display::height;
     constexpr int facePrevS = (facePrevW + 7) / 8;
@@ -95,7 +95,7 @@ struct DisplayDriver {
     }
     void DrawPixel(RGB col, FrameDrawMode drawMode, int x, int y) {
         DrawPixelImpl(col, drawMode, x, y);
-#if OLED_TYPE != 0
+#if !IS_TYPE(OLED_TYPE, NONE)
         Display::DrawPixelPreview(col, drawMode, x, y);
 #endif
     }

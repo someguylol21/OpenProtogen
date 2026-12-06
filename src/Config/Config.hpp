@@ -1,48 +1,43 @@
 #pragma once
-/*
-Avaiable flags:
-        BOOPSENSOR_TYPE (values listed below)
-        MICROPHONE_TYPE (values listed below)
-        OLED_TYPE       (values listed below)
-        DISPLAY_TYPE    (values listed below)
-        DEBUG_MODE
-        USE_FAN
-        USE_BLUETOOTH
-        PROTOGEN_NAME
-
-Any _TYPE with value 0 simply means none
-*/
-
 #define IS_TYPE(type, value) ((type) == type##_##value)
 
+#define BOOPSENSOR_TYPE_NONE 0
 #define BOOPSENSOR_TYPE_TTP223 1
+
+#define MICROPHONE_TYPE_NONE 0
 #define MICROPHONE_TYPE_MAX4466 1
+#define OLED_TYPE_NONE 0
 #define OLED_TYPE_SSD1306 1
+#define DISPLAY_TYPE_NONE 0
 #define DISPLAY_TYPE_HUB75 1
+#define FAN_TYPE_NONE 0
+#define FAN_TYPE_PWM 1
 
 #ifdef CONFIG_ESP32DEVKITC_1
 #include "driver/adc.h"
 #include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
-#define BOOPSENSOR_TYPE 1
-#define MICROPHONE_TYPE 1
+#define BOOPSENSOR_TYPE BOOPSENSOR_TYPE_TTP223
+#define MICROPHONE_TYPE MICROPHONE_TYPE_MAX4466
 #define MICROPHONE_MIN_DEFAULT 2000
-#define OLED_TYPE 1
-#define DISPLAY_TYPE 1
-#define USE_FAN
+#define OLED_TYPE OLED_TYPE_SSD1306
+#define DISPLAY_TYPE DISPLAY_TYPE_HUB75
+#define FAN_TYPE FAN_TYPE_PWM
 #define USE_BLUETOOTH
-#define PROTOGEN_NAME "SomeProot"
+#define PROTOGEN_NAME "ChangeMyName"
 namespace Config {
-    namespace Mic {
-        constexpr adc1_channel_t adcMidPin = ADC1_CHANNEL_6;
-        constexpr adc1_channel_t pin = ADC1_CHANNEL_3;
+    namespace Max4466 {
+        constexpr int pin = ADC1_CHANNEL_3;
     }
-    namespace BoopSensor {
+    namespace TTP223 {
         constexpr int8_t pin = 36;
     }
-    namespace Fan {
+    namespace PWM {
         constexpr int8_t pin = 23;
-        constexpr uint8_t res = 8;
         constexpr uint32_t freq = 10;
+    }
+    namespace Fan {
+        constexpr bool flipSpeed = true;
+        constexpr uint8_t defaultSpeed = 0;
     }
     namespace Oled {
         constexpr int8_t scl = 22;

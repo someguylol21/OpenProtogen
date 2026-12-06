@@ -14,18 +14,19 @@ namespace MouthCfg {
     constexpr int middleGap = 0;     // logical px unlit at the seam
     constexpr float maxOpenness = 4; // wave amplitude limit, px
     constexpr float maxThickness = 8;
-    constexpr float thickGain = 0.5;    // extra thickness at full loudness
+    constexpr float thickGain = 0.5;   // extra thickness at full loudness
     constexpr float thickOnOpen = 0.5; // extra thickness per px of openness
-    constexpr float phaseSpeed = 6.0;   // max sweep, wave-cycles per second
-    constexpr float idlePhase = 0.9;    // phase (0..1) the wave settles to when
-                                         // not talking - tune for the resting pose
-    constexpr float idleEase = 3.0;     // how fast it settles there (per second)
+    constexpr float phaseSpeed = 6.0;  // max sweep, wave-cycles per second
+    constexpr float idlePhase = 0.9;   // phase (0..1) the wave settles to when
+                                       // not talking - tune for the resting pose
+    constexpr float idleEase = 3.0;    // how fast it settles there (per second)
     constexpr float widthMin = 22, widthMax = 44;
     constexpr float zigAtFullWidth = 1.0, zigAtMinWidth = 6.0;
 
-    // envelopes, "per 60fps frame" (rate-corrected in env_step)
-    constexpr float attack = 0.7, release = 0.15;
-    constexpr float widthAttack = 0.9, widthRelease = 0.35;
+    constexpr float attack = 0.9f;
+    constexpr float release = 0.15f;
+    constexpr float widthAttack = 0.95f;
+    constexpr float widthRelease = 0.25f;
 
     // auto-range / noise gate (input scale = mic_out, ADC counts).
     // GATE_SPAN needs one on-device tune: print mic_out in silence and while
@@ -81,7 +82,6 @@ struct VariableMouthSegment : Segment {
   public:
     uint16_t loudness = 0;
     bool micOn = true;
-    
 
     VariableMouthSegment(std::string name_in)
         : Segment(name_in),
@@ -89,16 +89,16 @@ struct VariableMouthSegment : Segment {
                 FrameDataType::INT8_BLACKWHITE_FLIPLSB, FrameDrawMode::FLIP) {}
 
     // raw_loud / raw_cent: audiofx::analyze() features (loudness, centroid Hz)
-    const Frame& Update(float raw_loud, float raw_cent) {
+    const Frame &Update(float raw_loud, float raw_cent) {
         using namespace MouthCfg;
-        
+
         static unsigned long lastFrametime = 0;
         unsigned long now = millis();
         float frametime = (now - lastFrametime) / 1000.0f;
         lastFrametime = now;
         last_cent = raw_cent;
 
-            float loud = micOn ? norm_loud(raw_loud, frametime) : 0.0f;
+        float loud = micOn ? norm_loud(raw_loud, frametime) : 0.0f;
         float cent = norm_cent(raw_cent, frametime);
         env_loud = EnvStep(env_loud, loud, attack, release, frametime);
         env_cent = EnvStep(env_cent, cent, attack, release, frametime);
@@ -161,5 +161,5 @@ struct VariableMouthSegment : Segment {
         }
         return frame;
     }
-    const Frame& Update() override { return Update(loudness, last_cent); }
+    const Frame &Update() override { return Update(loudness, last_cent); }
 };

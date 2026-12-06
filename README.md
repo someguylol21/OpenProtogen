@@ -4,21 +4,29 @@
 
 OpenProtogen is a PlatformIO project designed to be used on protogen fursuits with the ESP32 WROOM microcontroller with dual hub75 64x32 panels. Can easily be adapted to work on other microcontrollers and displays.
 
+## Setup
+
+- Read <src/Config/Config.md>
+
+- Optionally change bitmaps, add new faces, change the font and more inside of src/Assets
+
+## How to help
+
+Have you added a cool feature, optimization, face, segment, bitmap, or simply want me to add support for something in this project? If yes, then please open a PR (Pull Request) or an Issue.
+
 ## TODOs
 
-- Make the codebase as clean as possible
-
-- Add support for custom sensors, or different kinds of them
-
-- Optimize
+- Implement DrawPixelImpl and DrawFrame in DisplayDriver_Ssd1306
 
 - Fix Teensy and Pi Pico (ledc and the hub75 libraries are esp32 only)
 
+- Use face names directly instead of enum class CustomFaces
 
+- SPI OLED support (right now its I2C only)
 
 ## Notes
 
-This codebase contains AI generated code, however the only AI generated code is:
+**This codebase contains AI generated code**, however the only AI generated code is:
 
 - DMA
 
@@ -26,4 +34,6 @@ This codebase contains AI generated code, however the only AI generated code is:
 
 - Display::previewMutex, facePreview
 
-The rest is hand written if I remember correctly
+- Bug/Crash Fixing (for ex. Forgetting to unallocate hub75 after Init fails, reading and writing out of bounds)
+
+The rest is hand written (by someone who's 14 years old).

@@ -396,10 +396,10 @@ DMA adcMidDma{8, 8000};
 
 bool InitMicrophone() {
     // Use the correct pin identifiers and ADC setup for the target.
-    if (!micDma.Init(Config::Mic::pin))
+    if (!micDma.Init(Config::Max4466::pin))
         return false;
 
-    if (!adcMidDma.Init(Config::Mic::adcMidPin)) {
+    if (!adcMidDma.Init(Config::Max4466::adcMidPin)) {
         micDma.End();
         return false;
     }
