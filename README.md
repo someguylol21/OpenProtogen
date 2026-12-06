@@ -6,7 +6,7 @@ OpenProtogen is a PlatformIO project designed to be used on protogen fursuits wi
 
 ## Setup
 
-- Read <src/Config/Config.md>
+- Read [src/Config/Config.md](src/Config/Config.md)
 
 - Optionally change bitmaps, add new faces, change the font and more inside of src/Assets
 
