@@ -232,6 +232,9 @@ void setup() {
 #if !IS_TYPE(FAN_TYPE, NONE)
     Fan::current.Init();
 #endif
+#if !IS_TYPE(BOOPSENSOR_TYPE, NONE)
+    BoopSensor::current.Init();
+#endif
 
 #if !IS_TYPE(MICROPHONE_TYPE, NONE)
     if (Microphone::current.Init()) {
