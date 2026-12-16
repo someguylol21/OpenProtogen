@@ -73,7 +73,7 @@ namespace Bitmaps {
     Vector2Int noseSize(3, 3);
     Vector2Int noseOffset(60, 4);
 
-    const uint8_t nose[] = {
+    const uint8_t nose[] PROGMEM = {
         0x60, 0xE0, 0x20};
 }
 // NOLINTEND
