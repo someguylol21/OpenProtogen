@@ -1,11 +1,13 @@
 #pragma once
 #include "Config/Config.hpp"
+#if IS_TYPE(MICROPHONE_TYPE, MAX4466)
 #include "DMA/DMA.hpp"
 #include "Microphone.hpp"
 #include "driver/adc.h"
 #include <atomic>
 
 #if IS_TYPE(DMA_PLATFORM, NONE)
+// TODO: Implement non-DMA Max4466
 #else
 struct Microphone_Max4466 : Microphone { // NOLINT(readability-identifier-naming)
   private:
@@ -21,7 +23,8 @@ struct Microphone_Max4466 : Microphone { // NOLINT(readability-identifier-naming
         adc1_config_width(ADC_WIDTH_BIT_12);
         adc1_config_channel_atten((adc1_channel_t)Config::Max4466::pin, ADC_ATTEN_DB_12);
 #endif
-        dma.Init(Config::Max4466::pin);
+        if (!dma.Init(Config::Max4466::pin))
+            return false;
         initialized = true;
         return true;
     }
@@ -48,10 +51,12 @@ struct Microphone_Max4466 : Microphone { // NOLINT(readability-identifier-naming
             loudness = sorted[histSize / 2];
         else
             loudness = (sorted[histSize / 2 - 1] + sorted[histSize / 2]) / 2;
-            
     }
-    int GetLoudness() override {
+    uint16_t GetLoudness() override {
         return loudness;
     }
+    uint16_t GetCentroid() override { return 0; }
 };
+#endif
+
 #endif

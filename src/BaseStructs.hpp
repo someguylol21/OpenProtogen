@@ -1,31 +1,38 @@
 #pragma once
+#include "Config/Config.hpp"
+#include "Globals/Globals.hpp"
+#include "Hardware/BoopSensor/BoopSensor.hpp"
 #include <stdint.h>
 
-struct Vector2Int {
-    long x, y;
+template <typename T>
+struct Vector2Num {
+    T x, y;
 
-    Vector2Int(long X, long Y) : x(X), y(Y) {}
-    Vector2Int() : x(0), y(0) {}
+    Vector2Num(T X, T Y) : x(X), y(Y) {}
+    Vector2Num() : x(0), y(0) {}
 
-    Vector2Int operator+(const Vector2Int &other) const {
-        return Vector2Int(x + other.x, y + other.y);
+    Vector2Num operator+(const Vector2Num &other) const {
+        return Vector2Num(x + other.x, y + other.y);
     }
 
-    Vector2Int operator-(const Vector2Int &other) const {
-        return Vector2Int(x - other.x, y - other.y);
+    Vector2Num operator-(const Vector2Num &other) const {
+        return Vector2Num(x - other.x, y - other.y);
     }
 
-    Vector2Int operator*(long scalar) const {
-        return Vector2Int(x * scalar, y * scalar);
+    Vector2Num operator*(long scalar) const {
+        return Vector2Num(x * scalar, y * scalar);
     }
 
-    Vector2Int operator*(const Vector2Int &other) const {
-        return Vector2Int(x * other.x, y * other.y);
+    Vector2Num operator*(const Vector2Num &other) const {
+        return Vector2Num(x * other.x, y * other.y);
     }
 };
 
+#define Vec2_int16 Vector2Num<int16_t> // NOLINT
+                                       // I violated my naming convention in every single way
+
 inline uint8_t Lerp8(uint8_t a, uint8_t b, uint8_t t) {
-    return a + ((int16_t)(b - a) * t) / 255;
+    return a + (int32_t(b) - int32_t(a)) * t / 255;
 }
 
 struct HSV {
@@ -36,24 +43,36 @@ struct HSV {
     HSV() : h(0), s(0), v(0) {}
 };
 
-struct RGB {
-    uint8_t r, g, b;
-
-    RGB(uint8_t rcol, uint8_t gcol, uint8_t bcol) : r(rcol), g(gcol), b(bcol) {}
-    RGB() : r(0), g(0), b(0) {}
+struct RGB565 {
+    uint8_t r : 5;
+    uint8_t g : 6;
+    uint8_t b : 5;
+    RGB565(uint8_t _r, uint8_t _g, uint8_t _b) : r(_r), g(_g), b(_b) {}
+    RGB565() : r(0), g(0), b(0) {}
     bool IsBlack() {
         return r == 0 && g == 0 && b == 0;
     }
-    static inline RGB Lerp(RGB a, RGB b, uint8_t curTime) {
+    // TODO: Implement functions from
+};
+
+struct RGB888 {
+    uint8_t r, g, b;
+
+    RGB888(uint8_t _r, uint8_t _g, uint8_t _b) : r(_r), g(_g), b(_b) {}
+    RGB888() : r(0), g(0), b(0) {}
+    bool IsBlack() const {
+        return r == 0 && g == 0 && b == 0;
+    }
+    static inline RGB888 Lerp(RGB888 a, RGB888 b, uint8_t curTime) {
         uint8_t t = (curTime <= 127) ? curTime : 255 - curTime;
-        RGB out;
+        RGB888 out;
         out.r = Lerp8(a.r, b.r, t * 2);
         out.g = Lerp8(a.g, b.g, t * 2);
         out.b = Lerp8(a.b, b.b, t * 2);
         return out;
     }
-    static inline RGB HueToRgb(uint8_t h) {
-        RGB color;
+    static inline RGB888 HueToRgb(uint8_t h) {
+        RGB888 color;
 
         uint8_t region = h / 43; // 6 regions (0-5)
         uint8_t remainder = (h - region * 43) * 6;
@@ -96,8 +115,8 @@ struct RGB {
 
         return color;
     }
-    static inline RGB FromHsv(HSV hsv) {
-        RGB rgb;
+    static inline RGB888 FromHsv(HSV hsv) {
+        RGB888 rgb;
         unsigned char region, p, q, t;
         unsigned int h, s, v, remainder;
 
@@ -155,7 +174,7 @@ struct RGB {
         return rgb;
     }
 
-    static inline HSV ToHsv(RGB rgb) {
+    static inline HSV ToHsv(RGB888 rgb) {
         HSV hsv;
         unsigned char rgbMin, rgbMax;
 
@@ -183,5 +202,25 @@ struct RGB {
             hsv.h = 171 + 43 * (rgb.r - rgb.g) / (rgbMax - rgbMin);
 
         return hsv;
+    }
+    static inline RGB888 FaceColor(Vec2_int16 pos) {
+        RGB888 col;
+#if !IS_TYPE(BOOPSENSOR_TYPE, NONE)
+        col = BoopSensor::current.IsBooped() ? RGB888::HueToRgb(pos.x * 8 + Globals::Face::lerpOffset)
+                                             : RGB888::Lerp(Globals::Face::lerpCol1, Globals::Face::lerpCol2, (pos.x * 20 + Globals::Face::lerpOffset));
+#else
+        col = RGB888::Lerp(Globals::Face::lerpCol1, Globals::Face::lerpCol2, (pos.x * 20 + Globals::Face::lerpOffset));
+#endif
+        return col;
+    }
+};
+
+struct RGBA8888 : RGB888 {
+    uint8_t a;
+    RGBA8888() : RGB888(), a(255) {}
+    RGBA8888(uint8_t _r, uint8_t _g, uint8_t _b, uint8_t _a = 255)
+        : RGB888(_r, _g, _b), a(_a) {}
+    bool IsInvisible() const {
+        return a == 0;
     }
 };

@@ -22,13 +22,13 @@ namespace Frames {
     const Frame nose2Frame(Bitmaps::nose2, 1000, Bitmaps::nose2Size, Bitmaps::nose2Offset);
 
     static const uint32_t *yarisFrames[] = {yaris0, yaris1, yaris2, yaris3, yaris4, yaris5, yaris6, yaris7, yaris8, yaris9, yaris10, yaris11, yaris12, yaris13, nullptr};
-    static const Frame weedFrame(weed, 1000, Vector2Int(32, 32), Vector2Int(16, 0), FrameDataType::INT32_COLORED, FrameDrawMode::DUPLICATE);
-    static const Frame mrPenisFrame(mr_penis, 1000, Vector2Int(64, 32), Vector2Int(0, 0), FrameDataType::INT32_COLORED, FrameDrawMode::DUPLICATE);
-    static const Frame steamHappyFrame(steamhappy, 1000, Vector2Int(30, 32), Vector2Int(17, 0), FrameDataType::INT32_COLORED, FrameDrawMode::FLIP);
+    static const Frame weedFrame(weed, 1000, Vec2_int16(32, 32), Vec2_int16(16, 0), FrameDataType::INT32_COLORED, FrameDrawMode::DUPLICATE);
+    static const Frame mrPenisFrame(mr_penis, 1000, Vec2_int16(64, 32), Vec2_int16(0, 0), FrameDataType::INT32_COLORED, FrameDrawMode::DUPLICATE);
+    static const Frame steamHappyFrame(steamhappy, 1000, Vec2_int16(30, 32), Vec2_int16(17, 0), FrameDataType::INT32_COLORED, FrameDrawMode::FLIP);
 }
 
 namespace Segments {
-    static AnimatedSegment yarisFace("Yaris", Frames::GenerateFrames(Frames::yarisFrames, FrameDrawMode::DUPLICATE, FrameDataType::INT32_COLORED, 31.74603174603175f, Vector2Int(14, 0), Vector2Int(36, 32)));
+    static AnimatedSegment yarisFace("Yaris", Frames::GenerateFrames(Frames::yarisFrames, FrameDrawMode::DUPLICATE, FrameDataType::INT32_COLORED, 31.74603174603175f, Vec2_int16(14, 0), Vec2_int16(36, 32)));
     static StaticSegment boykisserWeedFace("BoykisserWeed", Frames::weedFrame);
     static StaticSegment mrPenisCatFace("MrPenis", Frames::mrPenisFrame);
     static StaticSegment steamHappyFace("SteamHappy", Frames::steamHappyFrame);
@@ -37,7 +37,8 @@ namespace Segments {
     AnimatedSegment normalEyeSegment("NormalEye", {Frames::normalEyeFrame0, Frames::normalEyeFrame1, Frames::normalEyeFrame2, Frames::normalEyeFrame1});
     AnimatedSegment *currentEyes = &normalEyeSegment;
 
-    Segment *faces[] = {nullptr, &Segments::yarisFace, &Segments::boykisserWeedFace, &Segments::mrPenisCatFace, &Segments::steamHappyFace};
+    Segment *faces[] = {&Segments::yarisFace, &Segments::boykisserWeedFace, &Segments::mrPenisCatFace, &Segments::steamHappyFace};
+    static_assert((sizeof(Segments::faces) / sizeof(Segments::faces[0])) == static_cast<size_t>(CustomFaces::CUSTOM_FACE_COUNT), "CUSTOM_FACE_COUNT doesnt match Segments::faces size!");
     std::string faceTextOverride = "";
     Segment *faceOverride = nullptr;
 }

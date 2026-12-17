@@ -3,11 +3,8 @@
 #include <math.h>
 #include <string.h>
 
-// Procedural wavy triangle-edge mouth, ported from disp-libs/audio-sampling/mic.py.
-// Feed update(raw_loud) the raw mic deviation (Globals::Mic::mic_out); it runs the
 // auto-ranging + noise gate + attack/release envelopes and rasterizes the wave
-// into a 1-bit frame that DrawFrame renders like any other segment (FLIP mode,
-// so the rainbow/lerp coloring and mirroring come for free).
+// into a 1-bit frame that DrawFrame renders like any other segment
 namespace MouthCfg {
     // geometry (logical half-panel coords, y 0..31)
     constexpr int topLimit = 16;     // no mouth pixel above this row
@@ -28,7 +25,7 @@ namespace MouthCfg {
     constexpr float widthAttack = 0.95f;
     constexpr float widthRelease = 0.25f;
 
-    // auto-range / noise gate (input scale = mic_out, ADC counts).
+    // auto-range / noise gate
     // GATE_SPAN needs one on-device tune: print mic_out in silence and while
     // talking, set this between the two typical spans
     constexpr float floorRise = 0.003, floorFall = 0.30;
@@ -36,7 +33,7 @@ namespace MouthCfg {
     constexpr float gateSpan = 60;
 }
 
-// one attack/release auto-ranging normalizer (port of mic.py AutoRange)
+// one attack/release auto-ranging normalizer
 struct AutoRange {
     float floor_ = 0, ceil_ = MouthCfg::gateSpan;
 
@@ -80,15 +77,15 @@ struct VariableMouthSegment : Segment {
     }
 
   public:
-    uint16_t loudness = 0;
+    float loudness = 0;
+    float centroid = 0;
     bool micOn = true;
 
-    VariableMouthSegment(std::string name_in)
-        : Segment(name_in),
-          frame(bitmap, 0, Vector2Int(64, rows), Vector2Int(0, MouthCfg::topLimit),
+    VariableMouthSegment(const char* _name)
+        : Segment(_name),
+          frame(bitmap, 0, Vec2_int16(64, rows), Vec2_int16(0, MouthCfg::topLimit),
                 FrameDataType::INT8_BLACKWHITE_FLIPLSB, FrameDrawMode::FLIP) {}
 
-    // raw_loud / raw_cent: audiofx::analyze() features (loudness, centroid Hz)
     const Frame &Update(float raw_loud, float raw_cent) {
         using namespace MouthCfg;
 
@@ -161,5 +158,5 @@ struct VariableMouthSegment : Segment {
         }
         return frame;
     }
-    const Frame &Update() override { return Update(loudness, last_cent); }
+    const Frame &Update() override { return Update(loudness, centroid); }
 };

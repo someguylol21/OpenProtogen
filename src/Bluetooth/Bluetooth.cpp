@@ -8,6 +8,20 @@
 #include "Helper.hpp"
 #include "NimBLEService.h"
 
+enum class CommandID {
+    CMD_BRIGHTNESS,
+    CMD_FAN_DUTY,
+    CMD_DISABLE_BOOPING,
+    CMD_FACE_CUSTOM,
+    CMD_FACE_EXPR,
+    CMD_FACE_TEXT,
+    CMD_MIN_MIC,
+    CMD_MIC_DISABLE,
+    CMD_MIC_LOUD_OFFSET,
+    CMD_SET_FACE_LERP_COL,
+    CMD_COUNT
+};
+
 namespace Bluetooth {
     bool connected = false;
     constexpr const char *serviceUuid = "6E400001-B5A3-F393-E0A9-E50E24DCCA9E";
@@ -90,7 +104,7 @@ namespace Bluetooth {
         }
 #else
         case CommandID::CMD_MIN_MIC: {
-            output = "WARNING: Command Failed, FAN_TYPE is NONE";
+            output = "WARNING: Command Failed, MICROPHONE_TYPE is NONE";
             break;
         }
 #endif
@@ -119,7 +133,7 @@ namespace Bluetooth {
             int args[4] = {0, 0, 0, 0};
             sscanf(payload.c_str(), "%d %d %d %d", &args[0], &args[1], &args[2], &args[3]);
             bool secondaryCol = args[0];
-            RGB *targetColChange;
+            RGB888 *targetColChange;
             if (secondaryCol)
                 targetColChange = &Globals::Face::lerpCol2;
             else

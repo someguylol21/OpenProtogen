@@ -9,6 +9,7 @@ struct Microphone {
     Microphone() {}
     virtual bool Init() = 0;
     virtual void Update() = 0;
-    virtual int GetLoudness() = 0;
+    virtual uint16_t GetLoudness() = 0;
+    virtual uint16_t GetCentroid() = 0;
 };
 #endif

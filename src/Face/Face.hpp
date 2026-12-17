@@ -1,12 +1,10 @@
 #pragma once
 #include "BaseStructs.hpp"
 #include "esp32-hal.h"
-#include <string>
 #include <vector>
 
 enum class FrameDrawMode {
-    EXTEND_X,
-    EXTEND_Y,
+    REGULAR,
     DUPLICATE,
     FLIP
 };
@@ -21,21 +19,32 @@ struct Frame {
     float frameTime;
     FrameDataType type;
     FrameDrawMode mode;
-    Vector2Int pos;
-    Vector2Int size;
+    Vec2_int16 pos;
+    Vec2_int16 size;
     const void *bitmap;
-    Frame(const void *bitmap_in, float frameTime_in, Vector2Int size_in, Vector2Int pos_in, FrameDataType type_in = FrameDataType::INT8_BLACKWHITE_FLIPLSB, FrameDrawMode mode_in = FrameDrawMode::FLIP) : frameTime(frameTime_in), bitmap(bitmap_in), pos(pos_in), size(size_in), type(type_in), mode(mode_in) {}
+    Frame(const void *_bitmap,
+          float _frameTime,
+          Vec2_int16 _size,
+          Vec2_int16 _pos,
+          FrameDataType _type = FrameDataType::INT8_BLACKWHITE_FLIPLSB,
+          FrameDrawMode _mode = FrameDrawMode::FLIP)
+        : frameTime(_frameTime),
+          bitmap(_bitmap),
+          pos(_pos),
+          size(_size),
+          type(_type),
+          mode(_mode) {}
 };
 
 struct Segment {
   protected:
-    std::string name;
+    const char* name;
 
   public:
-    Segment(const std::string &n) : name(n) {}
+    Segment(const char* _name) : name(_name) {}
     virtual ~Segment() = default;
     virtual const Frame &Update() = 0;
-    std::string GetName() { return name; }
+    const char* GetName() { return name; }
 };
 
 struct AnimatedSegment : Segment {
@@ -47,7 +56,7 @@ struct AnimatedSegment : Segment {
 
   public:
     bool paused = false;
-    AnimatedSegment(std::string name_in, std::vector<Frame> bitmaps_in) : Segment(name_in), bitmaps(bitmaps_in), startTime(millis()) {}
+    AnimatedSegment(const char* _name, std::vector<Frame> _bitmaps) : Segment(_name), bitmaps(_bitmaps), startTime(millis()) {}
 
     void Restart() {
         paused = true;
@@ -83,7 +92,7 @@ struct AnimatedSegment : Segment {
 };
 struct StaticSegment : Segment {
     Frame frame;
-    StaticSegment(std::string name, Frame frame) : Segment(name), frame(frame) {}
+    StaticSegment(const char* _name, Frame _frame) : Segment(_name), frame(_frame) {}
     const Frame &Update() override {
         return frame;
     }

@@ -3,28 +3,6 @@
 #include "NimBLEDevice.h"
 #include "NimBLELocalValueAttribute.h"
 
-
-enum class CommandID {
-    CMD_BRIGHTNESS,
-    CMD_FAN_DUTY,
-    CMD_DISABLE_BOOPING,
-    CMD_FACE_CUSTOM,
-    CMD_FACE_EXPR,
-    CMD_FACE_TEXT,
-    CMD_MIN_MIC,
-    CMD_MIC_DISABLE,
-    CMD_MIC_LOUD_OFFSET,
-    CMD_SET_FACE_LERP_COL,
-    CMD_COUNT
-};
-enum class CustomFaces { // to add custom faces also add them to Segments::customFacesArray
-    YARIS_FACE,
-    BOYKISSER_WEED_FACE,
-    MR_PENIS_FACE,
-    STEAM_HAPPY_FACE,
-    CUSTOM_FACE_COUNT
-};
-
 // Unsure whenever NimBLE is supported on other platforms, please open an issue if this doesn't work
 #ifdef USE_BLUETOOTH
 namespace Bluetooth {

@@ -10,7 +10,7 @@ Possible BOOPSENSOR_TYPE values:
 
 - BOOPSENSOR_TYPE_TTP223 - Config::TTP223 - should work with similar sensors
 
-  -  Config::TTP223::pin sets the pin
+  - Config::TTP223::pin sets the pin
 
 ## Microphone
 
@@ -21,6 +21,8 @@ Possible MICROPHONE_TYPE values:
 - MICROPHONE_TYPE_MAX4466 - should work with similar microphones
 
   - Config::Max4466::pin sets the pin (ADC Channel on ESP32, regular pin on Pico and Teensy)
+
+- MICROPHONE_TYPE_SERIAL - experimental, watches Serial for ('b')(uint16_t loudness)(uint16_t centroid) packets
 
 MICROPHONE_MIN_DEFAULT sets the default minimum value of the microphone before it registers
 

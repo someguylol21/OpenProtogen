@@ -22,7 +22,11 @@ Have you added a cool feature, optimization, face, segment, bitmap, or simply wa
 
 - Use face names directly instead of enum class CustomFaces
 
+- Finish BLE implementation instead of relying on BLE Nordic UART/Serial
+
 - SPI OLED support (right now its I2C only)
+
+- More documentation
 
 ## Notes
 
@@ -31,6 +35,10 @@ Have you added a cool feature, optimization, face, segment, bitmap, or simply wa
 - DMA
 
 - Face/VariableMouth.hpp
+
+- boop_to_click_linux.py (experimental/debug)
+
+- Hardware/Microphone/Serial.hpp (used for testing, I have never done any Serial reading work on the Arduino framework)
 
 - Display::previewMutex, facePreview
 

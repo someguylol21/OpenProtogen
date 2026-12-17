@@ -3,7 +3,7 @@
 #include "esp32-hal-ledc.h"
 #if IS_TYPE(FAN_TYPE, PWM)
 struct Fan_PWM : Fan { // NOLINT
-    uint8_t speed = Config::Fan::defaultSpeed;
+    uint8_t speed = Config::Fan::flipSpeed ? 255 - Config::Fan::defaultSpeed : Config::Fan::defaultSpeed;
     bool Init() override {
         ledcSetup(0, Config::PWM::freq, 8);
         ledcAttachPin(Config::PWM::pin, 0);

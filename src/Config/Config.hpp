@@ -6,6 +6,7 @@
 
 #define MICROPHONE_TYPE_NONE 0
 #define MICROPHONE_TYPE_MAX4466 1
+#define MICROPHONE_TYPE_SERIAL 2
 #define OLED_TYPE_NONE 0
 #define OLED_TYPE_SSD1306 1
 #define DISPLAY_TYPE_NONE 0
@@ -17,7 +18,7 @@
 #include "driver/adc.h"
 #include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
 #define BOOPSENSOR_TYPE BOOPSENSOR_TYPE_TTP223
-#define MICROPHONE_TYPE MICROPHONE_TYPE_MAX4466
+#define MICROPHONE_TYPE MICROPHONE_TYPE_SERIAL
 #define MICROPHONE_MIN_DEFAULT 2000
 #define OLED_TYPE OLED_TYPE_SSD1306
 #define DISPLAY_TYPE DISPLAY_TYPE_HUB75
@@ -36,7 +37,7 @@ namespace Config {
         constexpr uint32_t freq = 10;
     }
     namespace Fan {
-        constexpr bool flipSpeed = true;
+        constexpr bool flipSpeed = false;
         constexpr uint8_t defaultSpeed = 0;
     }
     namespace Oled {
@@ -48,12 +49,15 @@ namespace Config {
         constexpr uint8_t fps = 30;
     }
     namespace Display {
-        constexpr uint16_t width = 64;
+        constexpr uint16_t widthPerDisp = 64;
         constexpr uint16_t height = 32;
+        constexpr uint16_t chainLength = 2;
+        constexpr uint16_t widthFull = widthPerDisp * chainLength;
         constexpr uint8_t fps = 75;
         constexpr uint8_t defaultBrightness = 85;
     }
     namespace Hub75 {
+        constexpr bool clkphase = false;
         constexpr int8_t r1 = 16;
         constexpr int8_t b1 = 4;
         constexpr int8_t r2 = 13;
@@ -68,7 +72,7 @@ namespace Config {
         constexpr int8_t b = 18;
         constexpr int8_t d = 5;
         constexpr int8_t lat = 17;
-        extern HUB75_I2S_CFG::i2s_pins dispPins;
+        extern HUB75_I2S_CFG mxconfig;
     }
 }
 #else

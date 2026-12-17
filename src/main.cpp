@@ -1,14 +1,14 @@
 #include "Arduino.h"
+#include "Bluetooth/Bluetooth.hpp"
 #include "Config/Config.hpp"
 #include "Face/Content.hpp"
 #include "Face/Face.hpp"
 #include "Globals/Globals.hpp"
 #include "Hardware/BoopSensor/BoopSensor.hpp"
-#include "Hardware/Display/Display.hpp"
-#include "Hardware/Microphone/Microphone.hpp"
 #include "Hardware/BoopSensor/TTP223.hpp"
+#include "Hardware/Display/Display.hpp"
 #include "Hardware/Fan/Fan.hpp"
-#include "Bluetooth/Bluetooth.hpp"
+#include "Hardware/Microphone/Microphone.hpp"
 #include "Task.hpp"
 #include <Adafruit_SSD1306.h>
 
@@ -20,8 +20,9 @@ void DisplayTask(void *) {
     uint8_t frameCount = 0;
     uint16_t currentFPS = 0;
 #endif
+    Display::current.drawToPreview = true;
     if (!Display::current.Init()) {
-        Serial.println("Display init failed");
+        Serial.printf("Display init failed: %s\r\n", Display::current.LastMessage().c_str());
         Serial.flush();
         abort();
     }
@@ -42,14 +43,15 @@ void DisplayTask(void *) {
 #if !IS_TYPE(MICROPHONE_TYPE, NONE)
             Segments::mouth.micOn = Microphone::enabled;
             Segments::mouth.loudness = Microphone::current.GetLoudness();
+            Segments::mouth.centroid = Microphone::current.GetCentroid();
 #else
             Segments::mouth.micOn = false;
 #endif
-            // Copies so we can modify pos
+            // Copies, Update returns const ref
             Frame nose = Frames::nose2Frame;
             Frame mouth = Segments::mouth.Update();
             Frame eyes = Segments::currentEyes->Update();
-#if !IS_TYPE(BOOPSENSOR_TYPE, NONE) // I'm so sorry but I used AI for this, idfk how to do recoils
+#if !IS_TYPE(BOOPSENSOR_TYPE, NONE) // I'm sorry but I used AI for this, I don't know how to do this
             constexpr float boopSpeed = 1.0f;
             constexpr float boopLength = 4.0f;
 
@@ -142,7 +144,6 @@ void GeneralTask(void *) {
     while (true) {
         Globals::Face::lerpOffset += 4;
 
-
         vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(1000 / Globals::General::fps));
     }
 }
@@ -157,22 +158,11 @@ void MicTask(void *) {
 }
 #endif
 
-#ifdef DEBUG_MODE
-void DebugTask(void *) {
-    TickType_t lastWake = xTaskGetTickCount();
-    while (true) {
-        Serial.printf("Booped:%d, Microphone:%d\r\n", BoopSensor::current.IsBooped(), Microphone::current.GetLoudness());
-
-        vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(300));
-    }
-}
-#endif
-
 #if !IS_TYPE(OLED_TYPE, NONE)
 void OledTask(void *) {
     TickType_t lastWake = xTaskGetTickCount();
     if (!Display::oled.Init()) {
-        Serial.println("Oled init failed, but we won't abort because it ain't critical");
+        Serial.printf("Oled init failed, won't abort() because it's not critical. Message: %s\r\n", Display::oled.LastMessage().c_str());
         vTaskDelete(nullptr);
     }
     while (true) {
@@ -187,23 +177,23 @@ void OledTask(void *) {
 
         Display::oled.gfxObject->setTextColor(WHITE);
 
+        Display::oled.gfxObject->setCursor(0, 0);
         if (!Segments::faceTextOverride.empty()) {
-            Display::oled.gfxObject->setCursor(0, 0);
-            Display::oled.gfxObject->println("Text Override Mode");
-            Display::oled.gfxObject->printf("BP:%d MIC:%d\n", BoopSensor::current.IsBooped(), Microphone::current.GetLoudness());
-            Display::oled.gfxObject->setCursor(0, 20);
-            Display::oled.gfxObject->println(Segments::faceTextOverride.c_str());
+            Display::oled.gfxObject->print("Custom Text Mode");
         } else if (Segments::faceOverride != nullptr) {
-            Display::oled.gfxObject->setCursor(0, 0);
-            Display::oled.gfxObject->println("Face Override Mode");
-            Display::oled.gfxObject->printf("BP:%d MIC:%d\n", BoopSensor::current.IsBooped(), Microphone::current.GetLoudness());
-            Display::oled.gfxObject->setCursor(0, 20);
-            Display::oled.gfxObject->println(("Face:" + Segments::faceOverride->GetName()).c_str());
+            Display::oled.gfxObject->print("Face: ");
+            Display::oled.gfxObject->print(Segments::faceOverride->GetName());
         } else {
-            Display::oled.gfxObject->setCursor(0, 0);
-            Display::oled.gfxObject->println("Regular Face Mode");
-            Display::oled.gfxObject->printf("BP:%d MIC:%d\n", BoopSensor::current.IsBooped(), Microphone::current.GetLoudness());
+            Display::oled.gfxObject->print("Face: Regular");
         }
+        Display::oled.gfxObject->setCursor(0, 8);
+#if !IS_TYPE(BOOPSENSOR_TYPE, NONE)
+        Display::oled.gfxObject->printf("Booped:%d ", BoopSensor::current.IsBooped());
+#endif
+#if !IS_TYPE(MICROPHONE_TYPE, NONE)
+        Display::oled.gfxObject->printf("Mic:%04d", Microphone::current.GetLoudness());
+#endif
+
 #ifdef USE_BLUETOOTH
         if (!Bluetooth::connected)
             Display::oled.gfxObject->drawBitmap(114, 0, imageBluetoothNotConnectedBits, 14, 16, WHITE);
@@ -214,6 +204,28 @@ void OledTask(void *) {
         Display::oled.PostDraw();
 
         vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(1000 / Config::Oled::fps));
+    }
+}
+#endif
+
+#ifdef DEBUG_MODE
+void DebugTask(void *) {
+    TickType_t lastWake = xTaskGetTickCount();
+    while (true) {
+#if !IS_TYPE(BOOPSENSOR_TYPE, NONE)
+        // Serial.printf("Booped:%d\r\n", BoopSensor::current.IsBooped());
+        static bool wasBooped = false;
+        bool booped = BoopSensor::current.IsBooped();
+        if (booped != wasBooped) {
+            Serial.printf("%d", BoopSensor::current.IsBooped());
+            wasBooped = booped;
+        }
+#endif
+#if !IS_TYPE(MICROPHONE_TYPE, NONE)
+        // Serial.printf("Microphone:%d\r\n", Microphone::current.GetLoudness());
+#endif
+
+        vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(2));
     }
 }
 #endif

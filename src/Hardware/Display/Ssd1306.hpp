@@ -9,24 +9,68 @@ struct DisplayDriver_Ssd1306 : DisplayDriver { // NOLINT(readability-identifier-
   public:
     DisplayDriver_Ssd1306() {}
     virtual ~DisplayDriver_Ssd1306() = default;
-    void DrawPixelImpl(RGB col, FrameDrawMode drawMode, int x, int y) override {}
-    void DrawFrame(const Frame &frame, bool useFaceColors = true, const RGB &customColor = {}) override {}
-    void PreDraw() override { ssd1306.clearDisplay(); }
-    void PostDraw() override { ssd1306.display(); }
-    void SetBrightnessImpl(uint8_t val) override {}
     bool Init() override {
+        if (initialized) {
+            lastMessage = "Display already initialized!";
+            return false;
+        }
         if (!Wire.begin(Config::Oled::sda, Config::Oled::scl)) {
-            Serial.println(F("Wire.begin() failed"));
+            lastMessage = "Wire.begin() failed";
             return false;
         }
         if (!ssd1306.begin(SSD1306_SWITCHCAPVCC, Config::Oled::address)) {
-            Serial.println(F("Adafruit_SSD1306.begin() failed"));
+            lastMessage = "Adafruit_SSD1306.begin() failed";
             return false;
         }
         Serial.printf("OLED Clock: %d\n", Wire.getClock());
         gfxObject = static_cast<Adafruit_GFX *>(&ssd1306);
         ssd1306.clearDisplay();
         ssd1306.display();
+        initialized = true;
         return true;
+    }
+    void PreDraw() override {
+        if (!initialized)
+            return;
+        ssd1306.clearDisplay();
+    }
+    void PostDraw() override {
+        if (!initialized)
+            return;
+        ssd1306.display();
+    }
+
+    void SetBrightness(uint8_t val) override {}
+    uint8_t GetBrightness() override { return 255; }
+    void DrawRawCol(const RGBA8888 &col, Vec2_int16 pos) override {
+        if (!initialized)
+            return;
+        if (col.IsInvisible())
+            return;
+        if (col.IsBlack())
+            ssd1306.drawPixel(pos.x, pos.y, SSD1306_BLACK);
+        else
+            ssd1306.drawPixel(pos.x, pos.y, SSD1306_WHITE);
+    }
+    void DrawRawCol(const RGB888 &col, Vec2_int16 pos) override {
+        if (!initialized)
+            return;
+        if (col.IsBlack())
+            ssd1306.drawPixel(pos.x, pos.y, SSD1306_BLACK);
+        else
+            ssd1306.drawPixel(pos.x, pos.y, SSD1306_WHITE);
+    }
+    void DrawRawCol(uint16_t col, Vec2_int16 pos) override {
+        if (!initialized)
+            return;
+        if (col == 0)
+            ssd1306.drawPixel(pos.x, pos.y, SSD1306_BLACK);
+        else
+            ssd1306.drawPixel(pos.x, pos.y, SSD1306_WHITE);
+    }
+    void DrawRawCol(bool col, Vec2_int16 pos) override {
+        if (!initialized)
+            return;
+        ssd1306.drawPixel(pos.x, pos.y, col);
     }
 };
