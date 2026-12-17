@@ -42,6 +42,8 @@ Have you added a cool feature, optimization, face, segment, bitmap, or simply wa
 
 - Display::previewMutex, facePreview
 
+- #if !IS_TYPE(BOOPSENSOR_TYPE, NONE) block inside of DisplayTask
+
 - Bug/Crash Fixing (for ex. Forgetting to unallocate hub75 after Init fails, reading and writing out of bounds)
 
 The rest is hand written (by someone who's 14 years old).
