@@ -17,16 +17,16 @@ HUB75_I2S_CFG::i2s_pins dispPins = {Config::Hub75::r1,
                                     Config::Hub75::oe,
                                     Config::Hub75::clk};
 HUB75_I2S_CFG Config::Hub75::mxconfig{
-    Config::Display::widthPerDisp,  // width
-    Config::Display::height, // height
-    Config::Display::chainLength,
-    dispPins,                // i2s_pins pinmap
-    HUB75_I2S_CFG::SHIFTREG, // shift_driver
-    HUB75_I2S_CFG::TYPE138,  // line_driver
-    true,                    // double buffer
-    HUB75_I2S_CFG::HZ_8M,    // clock speed
-    DEFAULT_LAT_BLANKING,    // latch blanking
-    Config::Hub75::clkphase  // clock phase
+    Config::Display::widthPerDisp, // width
+    Config::Display::height,       // height
+    Config::Display::chainLength,  // chain length
+    dispPins,                      // i2s_pins pinmap
+    HUB75_I2S_CFG::SHIFTREG,       // shift_driver
+    HUB75_I2S_CFG::TYPE138,        // line_driver
+    true,                          // double buffer
+    HUB75_I2S_CFG::HZ_8M,          // clock speed
+    DEFAULT_LAT_BLANKING,          // latch blanking
+    Config::Hub75::clkphase        // clock phase
 };
 
 #else
