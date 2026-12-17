@@ -43,18 +43,6 @@ struct HSV {
     HSV() : h(0), s(0), v(0) {}
 };
 
-struct RGB565 {
-    uint8_t r : 5;
-    uint8_t g : 6;
-    uint8_t b : 5;
-    RGB565(uint8_t _r, uint8_t _g, uint8_t _b) : r(_r), g(_g), b(_b) {}
-    RGB565() : r(0), g(0), b(0) {}
-    bool IsBlack() {
-        return r == 0 && g == 0 && b == 0;
-    }
-    // TODO: Implement functions from
-};
-
 struct RGB888 {
     uint8_t r, g, b;
 
