@@ -22,7 +22,7 @@ Have you added a cool feature, optimization, face, segment, bitmap, or simply wa
 
 - Use face names directly instead of enum class CustomFaces
 
-- Finish BLE implementation instead of relying on BLE Nordic UART/Serial
+- Finish BLE implementation instead of relying on BLE Nordic UART/Serial (Will release controller app as soon as I get this working)
 
 - SPI OLED support (right now its I2C only)
 
